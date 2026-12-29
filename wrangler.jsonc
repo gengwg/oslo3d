@@ -1,0 +1,7 @@
+{
+  "name": "oslo3d",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "oslo.getmuyu.com", "custom_domain": true }],
+  "workers_dev": true
+}
