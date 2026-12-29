@@ -156,9 +156,12 @@ export function buildLife(scene, city, L, sky) {
   const drive = (c, want, list) => {
     const sn = Math.sin(c.h), cs = Math.cos(c.h), [L1, W1] = HALF[c.n]; c.red = 0;
     for (const J of signalsBy(c.x, c.z)) { const dx = J.x - c.x, dz = J.z - c.z, d = Math.hypot(dx, dz), line = d - J.R - L1; if (Math.abs((J.y || 0) - (c.y || 0)) > 6 || line < -3.5 || line > 8 + c.v * c.v / 3.5 || (dx * sn + dz * cs) / d < .6 || light(groupOf(J, c.h)) === 2) continue; want = Math.min(want, line < .7 ? 0 : Math.max(1.2, line * .62)); c.red = 14; }
-    for (const o of list) { if (o === c || o.dead || Math.abs((o.y || 0) - (c.y || 0)) > 2.5) continue; const dx = o.x - c.x, dz = o.z - c.z, u = dx * sn + dz * cs; if (u < 0 || u > 42) continue; const [L2, W2] = HALF[o.n], k = Math.abs(Math.cos(o.h - c.h)), q = Math.abs(Math.sin(o.h - c.h)), g = u - L1 - k * L2 - q * W2, w = Math.abs(dx * cs - dz * sn); if (w > W1 + q * L2 + k * W2 + .12 || g > 1.8 + c.v * 1.25) continue;
+    for (const o of list) { if (o === c || o.dead || Math.abs((o.y || 0) - (c.y || 0)) > 2.5) continue; const dx = o.x - c.x, dz = o.z - c.z, u = dx * sn + dz * cs;
+      if (u < 0 || u > 42) continue; const [L2, W2] = HALF[o.n], k = Math.abs(Math.cos(o.h - c.h)), q = Math.abs(Math.sin(o.h - c.h)), g = u - L1 - k * L2 - q * W2, w = Math.abs(dx * cs - dz * sn); if (w > W1 + q * L2 + k * W2 + .12 || g > 1.8 + c.v * 1.25) continue;
       if (Math.cos(o.h - c.h) > .7) { want = Math.min(want, g < 1.3 ? 0 : o.v + (g - 1.5) * .5); c.behind = o; continue; }
-      const u2 = -dx * Math.sin(o.h) - dz * Math.cos(o.h), w2 = Math.abs(dx * Math.cos(o.h) - dz * Math.sin(o.h)), mutual = u2 > 0 && w2 < W2 + q * L1 + k * W1 + .12; want = mutual && c.id < o.id ? Math.min(want, 2.5) : 0; }
+      const u2 = -dx * Math.sin(o.h) - dz * Math.cos(o.h), w2 = Math.abs(dx * Math.cos(o.h) - dz * Math.sin(o.h)), gap = w2 - (W2 + q * L1 + k * W1);
+      if (o.n === 'tram') { if (gap <= 0) { if (Math.cos(o.h - c.h) < -.3) want = 0; continue; } if (gap < 2 + c.v * .9 && u2 > -1 && u2 < 40) want = 0; continue; } // a crossing car stops clear of a tram's line while there is room, and clears the rails once on them; an oncoming car yields
+      const mutual = u2 > 0 && gap < .12; want = mutual && c.id < o.id ? Math.min(want, 2.5) : 0; }
     return want;
   };
   const onRider = (c, S) => { let m = -9; for (const [x, z] of X.rider) m = Math.max(m, inBox(x, z, c, HALF[S.name], RID)); return m; };
